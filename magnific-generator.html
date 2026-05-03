@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Magnific Image Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0f;
+  --bg2:#141417;
+  --bg3:#1a1a1e;
+  --bg4:#222228;
+  --border:#2a2a32;
+  --border2:#3a3a46;
+  --text:#f0f0f5;
+  --text2:#9898aa;
+  --text3:#5a5a6e;
+  --accent:#8b5cf6;
+  --accent2:#a78bfa;
+  --accent-bg:rgba(139,92,246,.12);
+  --accent-border:rgba(139,92,246,.3);
+  --teal:#14b8a6;
+  --teal-bg:rgba(20,184,166,.1);
+  --coral:#f97316;
+  --coral-bg:rgba(249,115,22,.1);
+  --green:#22c55e;
+  --green-bg:rgba(34,197,94,.1);
+  --red:#ef4444;
+  --red-bg:rgba(239,68,68,.1);
+  --amber:#f59e0b;
+  --font-display:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --r:10px;
+  --r-lg:14px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh;line-height:1.6}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+  position:sticky;top:0;height:100vh;
+}
+.sidebar-header{
+  padding:28px 24px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+}
+.logo-mark{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),#6d28d9);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.logo-mark svg{width:24px;height:24px;fill:white}
+.logo-text{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px;letter-spacing:.02em}
+
+.sidebar-body{flex:1;padding:20px 20px 0;overflow-y:auto}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+
+.field{margin-bottom:16px}
+.field-label{
+  font-size:10px;font-weight:600;color:var(--text3);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.field-label a{font-size:10px;color:var(--accent2);text-decoration:none}
+.field-label a:hover{text-decoration:underline}
+
+input,select,textarea{
+  width:100%;padding:9px 12px;font-size:13px;font-family:var(--font-body);
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);outline:none;transition:border-color .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[type=password]{font-family:monospace;letter-spacing:.08em}
+textarea{resize:vertical;min-height:52px;line-height:1.5}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%235a5a6e'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+
+.key-row{display:flex;gap:8px}
+.key-row input{flex:1}
+
+.btn-ghost{
+  padding:8px 14px;border:1px solid var(--border2);border-radius:var(--r);
+  background:transparent;color:var(--text2);font-size:12px;cursor:pointer;
+  font-family:var(--font-body);white-space:nowrap;transition:all .15s;
+}
+.btn-ghost:hover{border-color:var(--accent-border);color:var(--accent2);background:var(--accent-bg)}
+
+/* ── MODEL CARDS ── */
+.model-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mcard{
+  padding:10px 11px;border-radius:var(--r);border:1px solid var(--border);
+  cursor:pointer;transition:all .15s;background:var(--bg3);
+}
+.mcard:hover{border-color:var(--accent-border);background:var(--accent-bg)}
+.mcard.sel{border-color:var(--accent);background:var(--accent-bg)}
+.mcard-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);margin-bottom:7px;transition:background .15s}
+.mcard.sel .mcard-dot{background:var(--accent)}
+.mcard-name{font-size:12px;font-weight:500;color:var(--text);font-family:var(--font-display)}
+.mcard.sel .mcard-name{color:var(--accent2)}
+.mcard-desc{font-size:10px;color:var(--text3);margin-top:2px;line-height:1.4}
+
+/* ── SLIDER ── */
+.slider-wrap{display:flex;align-items:center;gap:10px}
+.slider-wrap input[type=range]{
+  flex:1;-webkit-appearance:none;height:4px;border-radius:99px;padding:0;
+  background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,33%),var(--border2) var(--pct,33%),var(--border2) 100%);
+  border:none;
+}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg2)}
+.slider-val{font-size:12px;font-weight:600;color:var(--accent2);min-width:28px;text-align:right;font-family:var(--font-display)}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── RUN BUTTON ── */
+.run-btn{
+  width:100%;padding:13px;border-radius:var(--r-lg);
+  background:linear-gradient(135deg,var(--accent),#7c3aed);
+  color:white;border:none;font-size:14px;font-weight:600;
+  cursor:pointer;font-family:var(--font-display);
+  letter-spacing:.02em;transition:opacity .15s,transform .1s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.run-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.run-btn:active:not(:disabled){transform:translateY(0)}
+.run-btn:disabled{opacity:.35;cursor:not-allowed}
+.run-btn svg{width:16px;height:16px;fill:white}
+
+/* ── MAIN PANEL ── */
+.main{display:flex;flex-direction:column;background:var(--bg)}
+
+/* ── TABS ── */
+.tabs-bar{
+  padding:0 28px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:0;background:var(--bg2);
+  position:sticky;top:0;z-index:10;
+}
+.tab-btn{
+  padding:16px 20px;font-size:13px;font-weight:500;font-family:var(--font-display);
+  color:var(--text3);cursor:pointer;background:none;border:none;
+  border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--accent2);border-bottom-color:var(--accent)}
+.tabs-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding:10px 0}
+
+/* ── PROMPTS PANEL ── */
+.panel{display:none;flex:1;flex-direction:column}
+.panel.show{display:flex}
+
+.prompts-panel{padding:24px 28px;flex:1}
+.prompts-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.prompts-count{font-size:12px;color:var(--text3)}
+.toolbar-btns{display:flex;gap:6px}
+.btn-sm{
+  padding:6px 12px;border-radius:var(--r);border:1px solid var(--border2);
+  background:transparent;color:var(--text2);font-size:11px;cursor:pointer;
+  font-family:var(--font-body);transition:all .15s;
+}
+.btn-sm:hover{border-color:var(--accent-border);color:var(--accent2);background:var(--accent-bg)}
+
+.prompt-item{
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  margin-bottom:10px;overflow:hidden;background:var(--bg2);
+  transition:border-color .15s;
+}
+.prompt-item:focus-within{border-color:var(--accent-border)}
+.prompt-head{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 12px;background:var(--bg3);border-bottom:1px solid var(--border);
+}
+.prompt-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:white;
+  font-size:10px;font-weight:700;font-family:var(--font-display);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.prompt-lbl{font-size:11px;color:var(--text3);flex:1}
+.prompt-rm{
+  background:none;border:none;cursor:pointer;color:var(--text3);
+  font-size:14px;padding:0;line-height:1;transition:color .15s;
+}
+.prompt-rm:hover{color:var(--red)}
+.prompt-item textarea{border:none;border-radius:0;background:var(--bg2);padding:12px 14px;min-height:56px;font-size:13px}
+.prompt-item textarea:focus{box-shadow:none}
+
+.btn-add-prompt{
+  width:100%;padding:11px;border-radius:var(--r-lg);
+  border:1px dashed var(--border2);background:transparent;
+  color:var(--text3);font-size:12px;cursor:pointer;font-family:var(--font-body);
+  transition:all .2s;
+}
+.btn-add-prompt:hover{border-color:var(--accent);color:var(--accent2);background:var(--accent-bg)}
+
+/* ── PROGRESS AREA ── */
+.progress-area{padding:16px 28px;border-top:1px solid var(--border);background:var(--bg2);display:none}
+.progress-area.show{display:block}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.prog-label{font-size:12px;color:var(--text2)}
+.prog-pct{font-size:12px;font-weight:600;color:var(--accent2);font-family:var(--font-display)}
+.prog-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:99px;transition:width .4s;width:0%}
+
+.status-msg{
+  margin-top:10px;padding:9px 14px;border-radius:var(--r);
+  font-size:12px;display:none;align-items:center;gap:8px;
+}
+.status-msg.show{display:flex}
+.status-msg.info{background:var(--accent-bg);color:var(--accent2);border:1px solid var(--accent-border)}
+.status-msg.ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.status-msg.err{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.s-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.info .s-dot{background:var(--accent)}
+.ok .s-dot{background:var(--green)}
+.err .s-dot{background:var(--red)}
+
+/* ── QUEUE ── */
+.queue-section{padding:14px 28px 0;display:none}
+.queue-section.show{display:block}
+.queue-title{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.queue-list{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.q-item{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px}
+.q-item:last-child{border-bottom:none}
+.q-prompt{flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;font-family:var(--font-display)}
+.q-pending{background:var(--bg4);color:var(--text3)}
+.q-running{background:var(--accent-bg);color:var(--accent2)}
+.q-done{background:var(--green-bg);color:var(--green)}
+.q-err{background:var(--red-bg);color:var(--red)}
+
+/* ── RESULTS PANEL ── */
+.results-panel{padding:24px 28px;flex:1;overflow-y:auto}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.results-title{font-family:var(--font-display);font-size:16px;font-weight:600}
+.results-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.btn-dl-all{
+  padding:8px 18px;border-radius:99px;font-size:12px;font-weight:600;
+  cursor:pointer;background:var(--accent);color:white;border:none;
+  font-family:var(--font-display);transition:opacity .15s;
+}
+.btn-dl-all:hover{opacity:.85}
+
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.img-card{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);background:var(--bg2);position:relative}
+.img-card img{width:100%;display:block;object-fit:cover;transition:transform .3s}
+.img-card:hover img{transform:scale(1.02)}
+.img-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.75) 0%,transparent 50%);
+  opacity:0;transition:opacity .2s;
+  display:flex;align-items:flex-end;padding:12px;
+}
+.img-card:hover .img-overlay{opacity:1}
+.img-overlay-inner{display:flex;align-items:center;justify-content:space-between;width:100%}
+.img-prompt-txt{font-size:10px;color:rgba(255,255,255,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;padding-right:8px}
+.btn-img-dl{
+  font-size:10px;color:white;background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.3);border-radius:6px;
+  padding:4px 9px;cursor:pointer;font-family:var(--font-body);white-space:nowrap;
+  transition:background .15s;
+}
+.btn-img-dl:hover{background:rgba(255,255,255,.35)}
+.img-state{
+  position:absolute;top:8px;right:8px;
+  font-size:9px;font-weight:600;padding:3px 8px;border-radius:99px;
+  font-family:var(--font-display);letter-spacing:.03em;
+}
+.s-polling{background:rgba(139,92,246,.8);color:white;animation:pulse 1.5s infinite}
+.s-done{background:rgba(34,197,94,.8);color:white}
+.s-err{background:rgba(239,68,68,.8);color:white}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+.skel-card{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--border);background:var(--bg2)}
+.skel-body{width:100%;aspect-ratio:1;background:var(--bg3);position:relative;overflow:hidden}
+.skel-body::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;
+}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.skel-foot{padding:10px 12px;display:flex;gap:6px;align-items:center}
+.skel-pill{height:7px;border-radius:99px;background:var(--bg4)}
+
+.empty-state{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:3rem;text-align:center;color:var(--text3);
+}
+.empty-icon{font-size:40px;margin-bottom:16px;opacity:.4}
+.empty-title{font-family:var(--font-display);font-size:16px;color:var(--text2);margin-bottom:8px}
+.empty-desc{font-size:13px;line-height:1.6}
+
+/* ── CORS NOTICE ── */
+.cors-notice{
+  margin:16px 20px;padding:12px 14px;border-radius:var(--r);
+  background:var(--amber);background:rgba(245,158,11,.08);
+  border:1px solid rgba(245,158,11,.25);
+  font-size:11px;color:var(--amber);line-height:1.6;
+}
+.cors-notice strong{display:block;margin-bottom:3px;font-weight:600}
+
+/* ── PROXY FIELD ── */
+.proxy-toggle{display:flex;align-items:center;gap:8px;margin-bottom:8px;cursor:pointer}
+.proxy-toggle input[type=checkbox]{width:auto;padding:0;accent-color:var(--accent)}
+.proxy-toggle span{font-size:12px;color:var(--text2)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">Magnific Generator</div>
+      <div class="logo-sub">Bulk text-to-image tool</div>
+    </div>
+  </div>
+
+  <div class="cors-notice">
+    <strong>Lưu ý CORS</strong>
+    Mở file này bằng trình duyệt trực tiếp sẽ bị chặn do CORS policy. Cần chạy qua server hoặc bật proxy bên dưới.
+  </div>
+
+  <div class="sidebar-body">
+
+    <div class="field">
+      <div class="field-label">
+        API Key
+        <a href="https://www.magnific.com/developers/dashboard" target="_blank">Dashboard ↗</a>
+      </div>
+      <div class="key-row">
+        <input type="password" id="apiKey" placeholder="sk-mag-..." autocomplete="off"/>
+        <button class="btn-ghost" onclick="toggleKey()">Hiện</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="proxy-toggle">
+        <input type="checkbox" id="useProxy" onchange="toggleProxy()"/>
+        <span>Dùng proxy URL</span>
+      </label>
+      <input type="text" id="proxyUrl" placeholder="https://your-proxy.vercel.app/api/magnific" style="display:none"/>
+      <div id="proxyHint" style="font-size:10px;color:var(--text3);margin-top:5px;display:none;line-height:1.5">
+        Proxy nhận POST với body giống Magnific API và forward lên <code style="font-size:10px;color:var(--accent2)">api.magnific.com</code>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Model</div>
+      <div class="model-grid">
+        <div class="mcard sel" data-model="realism" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Realism</div>
+          <div class="mcard-desc">Ít "AI look", chân thực</div>
+        </div>
+        <div class="mcard" data-model="fluid" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Fluid</div>
+          <div class="mcard-desc">Imagen 3, sáng tạo</div>
+        </div>
+        <div class="mcard" data-model="editorial_portraits" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Editorial</div>
+          <div class="mcard-desc">Chân dung siêu thực</div>
+        </div>
+        <div class="mcard" data-model="super_real" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Super Real</div>
+          <div class="mcard-desc">Thực nhất, medium shot</div>
+        </div>
+        <div class="mcard" data-model="flexible" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Flexible</div>
+          <div class="mcard-desc">Illustration, fantasy</div>
+        </div>
+        <div class="mcard" data-model="zen" onclick="selModel(this)">
+          <div class="mcard-dot"></div>
+          <div class="mcard-name">Zen</div>
+          <div class="mcard-desc">Sạch, mượt, tối giản</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="field" style="margin:0 0 12px">
+        <div class="field-label">Resolution</div>
+        <select id="resolution">
+          <option value="1k">1K — nhanh</option>
+          <option value="2k" selected>2K — cân bằng</option>
+          <option value="4k">4K — đỉnh</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0 0 12px">
+        <div class="field-label">Aspect ratio</div>
+        <select id="aspect">
+          <option value="square_1_1">1:1 Vuông</option>
+          <option value="widescreen_16_9">16:9</option>
+          <option value="social_story_9_16">9:16</option>
+          <option value="classic_4_3">4:3</option>
+          <option value="portrait_2_3">2:3</option>
+          <option value="standard_3_2">3:2</option>
+          <option value="horizontal_2_1">2:1 Banner</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Engine</div>
+      <select id="engine">
+        <option value="automatic">Automatic</option>
+        <option value="magnific_illusio">Illusio — mềm mại</option>
+        <option value="magnific_sharpy">Sharpy — sắc nét</option>
+        <option value="magnific_sparkle">Sparkle — cân bằng</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Creative detailing <span style="color:var(--accent2);font-family:var(--font-display)" id="cdLbl">33</span></div>
+      <div class="slider-wrap">
+        <input type="range" id="creative" min="0" max="100" value="33" step="1" oninput="onSlider(this,'cdLbl','cdDisp')"/>
+        <span class="slider-val" id="cdDisp">33</span>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="field" style="margin:0 0 12px">
+        <div class="field-label">Poll interval (ms)</div>
+        <input type="number" id="pollInterval" value="4000" min="2000" max="15000" step="500"/>
+      </div>
+      <div class="field" style="margin:0 0 12px">
+        <div class="field-label">Đồng thời</div>
+        <select id="concurrency">
+          <option value="1">1 — tuần tự</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="run-btn" id="runBtn" onclick="runAll()">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+      Tạo ảnh hàng loạt
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════ MAIN ═══════════ -->
+<main class="main">
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('prompts',this)">Prompts</button>
+    <button class="tab-btn" onclick="switchTab('results',this)">Kết quả</button>
+    <div class="tabs-right">
+      <span style="font-size:11px;color:var(--text3)" id="statusChip"></span>
+    </div>
+  </div>
+
+  <!-- PROMPTS TAB -->
+  <div id="tab-prompts" class="panel show" style="overflow-y:auto">
+    <div class="prompts-panel">
+      <div class="prompts-toolbar">
+        <div class="prompts-count" id="promptCount">0 prompts</div>
+        <div class="toolbar-btns">
+          <button class="btn-sm" onclick="loadSample()">Ví dụ mẫu</button>
+          <button class="btn-sm" onclick="clearPrompts()">Xoá hết</button>
+        </div>
+      </div>
+      <div id="promptList"></div>
+      <button class="btn-add-prompt" onclick="addPrompt()">+ Thêm prompt mới</button>
+    </div>
+
+    <div class="queue-section" id="queueSection">
+      <div class="queue-title">Queue</div>
+      <div class="queue-list" id="queueList"></div>
+    </div>
+
+    <div class="progress-area" id="progressArea">
+      <div class="prog-meta">
+        <span class="prog-label" id="progLabel">Đang chuẩn bị...</span>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="status-msg" id="statusMsg"><div class="s-dot"></div><span id="statusTxt"></span></div>
+    </div>
+  </div>
+
+  <!-- RESULTS TAB -->
+  <div id="tab-results" class="panel">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">◈</div>
+      <div class="empty-title">Chưa có ảnh nào</div>
+      <div class="empty-desc">Thêm prompt và bấm "Tạo ảnh hàng loạt"<br/>để bắt đầu generate.</div>
+    </div>
+    <div class="results-panel" id="resultsPanel" style="display:none">
+      <div class="results-header">
+        <div>
+          <div class="results-title">Ảnh đã tạo</div>
+          <div class="results-meta" id="resultsMeta"></div>
+        </div>
+        <button class="btn-dl-all" onclick="dlAll()">Tải tất cả</button>
+      </div>
+      <div class="img-grid" id="resultGrid"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+let selectedModel = 'realism';
+let results = [];
+let queueState = [];
+let running = false;
+
+function onSlider(el, lblId, dispId) {
+  const v = el.value;
+  document.getElementById(lblId).textContent = v;
+  document.getElementById(dispId).textContent = v;
+  const pct = ((v - el.min) / (el.max - el.min) * 100).toFixed(1) + '%';
+  el.style.setProperty('--pct', pct);
+}
+document.getElementById('creative').dispatchEvent(new Event('input'));
+
+function toggleKey() {
+  const el = document.getElementById('apiKey');
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function toggleProxy() {
+  const on = document.getElementById('useProxy').checked;
+  document.getElementById('proxyUrl').style.display = on ? 'block' : 'none';
+  document.getElementById('proxyHint').style.display = on ? 'block' : 'none';
+}
+
+function selModel(el) {
+  document.querySelectorAll('.mcard').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedModel = el.dataset.model;
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.className = 'panel');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).className = 'panel show';
+  btn.classList.add('active');
+}
+
+function updatePromptCount() {
+  const n = document.querySelectorAll('#promptList .prompt-item').length;
+  document.getElementById('promptCount').textContent = n + ' prompt' + (n !== 1 ? 's' : '');
+}
+
+function addPrompt(val = '') {
+  const list = document.getElementById('promptList');
+  const idx = list.querySelectorAll('.prompt-item').length + 1;
+  const div = document.createElement('div');
+  div.className = 'prompt-item';
+  div.innerHTML = `<div class="prompt-head"><div class="prompt-num">${idx}</div><span class="prompt-lbl">Prompt ${idx}</span><button class="prompt-rm" onclick="this.closest('.prompt-item').remove();reindexPrompts()">✕</button></div><textarea placeholder="Mô tả ảnh cần tạo...">${val}</textarea>`;
+  list.appendChild(div);
+  updatePromptCount();
+}
+
+function reindexPrompts() {
+  document.querySelectorAll('#promptList .prompt-item').forEach((item, i) => {
+    item.querySelector('.prompt-num').textContent = i + 1;
+    item.querySelector('.prompt-lbl').textContent = 'Prompt ' + (i + 1);
+  });
+  updatePromptCount();
+}
+
+function clearPrompts() {
+  document.getElementById('promptList').innerHTML = '';
+  updatePromptCount();
+}
+
+function loadSample() {
+  clearPrompts();
+  ['A Vietnamese woman in traditional ao dai at Hanoi old quarter, golden hour, photorealistic, cinematic depth of field',
+   'Modern minimalist warehouse office with natural light and warm wood tones, architectural photography, wide angle',
+   'Cargo ship at sunset over the South China Sea, dramatic clouds, cinematic atmosphere, 8K resolution']
+    .forEach(s => addPrompt(s));
+}
+
+function setStatus(msg, type = 'info') {
+  const el = document.getElementById('statusMsg');
+  const txt = document.getElementById('statusTxt');
+  if (!msg) { el.className = 'status-msg'; return; }
+  el.className = 'status-msg show ' + type;
+  txt.textContent = msg;
+  document.getElementById('statusChip').textContent = msg;
+}
+
+function setProgress(done, total) {
+  document.getElementById('progressArea').className = 'progress-area show';
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progLabel').textContent = `${done} / ${total} ảnh hoàn thành`;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+}
+
+function renderQueue() {
+  const list = document.getElementById('queueList');
+  list.innerHTML = queueState.map(q => {
+    const cls = {pending:'q-pending',running:'q-running',done:'q-done',error:'q-err'}[q.state];
+    const lbl = {pending:'Chờ',running:'Đang tạo',done:'Xong',error:'Lỗi'}[q.state];
+    return `<div class="q-item"><span class="q-prompt">${q.label}</span><span class="q-badge ${cls}">${lbl}</span></div>`;
+  }).join('');
+}
+
+function getAspectRatio(aspect) {
+  return aspect==='widescreen_16_9'?'16/9':aspect==='social_story_9_16'?'9/16':aspect==='portrait_2_3'?'2/3':aspect==='classic_4_3'?'4/3':'1/1';
+}
+
+function addSkelCard(id, aspect) {
+  const ar = getAspectRatio(aspect);
+  const grid = document.getElementById('resultGrid');
+  const div = document.createElement('div');
+  div.className = 'skel-card';
+  div.id = 'rcard-' + id;
+  div.innerHTML = `<div class="skel-body" style="aspect-ratio:${ar}"><span class="img-state s-polling">polling</span></div><div class="skel-foot"><div class="skel-pill" style="flex:1"></div><div class="skel-pill" style="width:36px"></div></div>`;
+  grid.appendChild(div);
+}
+
+function fillCard(id, url, prompt) {
+  const div = document.getElementById('rcard-' + id);
+  if (!div) return;
+  const short = prompt.length > 36 ? prompt.slice(0, 36) + '…' : prompt;
+  div.className = 'img-card';
+  div.innerHTML = `<img src="${url}" loading="lazy" alt="${prompt}"/><div class="img-overlay"><div class="img-overlay-inner"><span class="img-prompt-txt">${short}</span><button class="btn-img-dl" onclick="dlOne('${url}','magnific_${id}.jpg')">Tải</button></div></div><span class="img-state s-done">done</span>`;
+}
+
+function failCard(id, msg) {
+  const div = document.getElementById('rcard-' + id);
+  if (!div) return;
+  div.className = 'img-card';
+  div.innerHTML = `<div style="padding:16px;font-size:11px;color:#ef4444;min-height:90px;display:flex;align-items:center;line-height:1.5;background:#1a0e0e">${msg}</div><span class="img-state s-err">lỗi</span>`;
+}
+
+async function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function getEndpoint(path, key) {
+  const useProxy = document.getElementById('useProxy').checked;
+  const proxyUrl = document.getElementById('proxyUrl').value.trim();
+  if (useProxy && proxyUrl) {
+    return { url: proxyUrl + path, headers: { 'Content-Type': 'application/json', 'x-magnific-api-key': key } };
+  }
+  return { url: 'https://api.magnific.com' + path, headers: { 'Content-Type': 'application/json', 'x-magnific-api-key': key } };
+}
+
+async function pollTask(taskId, key, interval) {
+  for (let i = 0; i < 60; i++) {
+    await sleep(interval);
+    try {
+      const ep = getEndpoint('/v1/ai/mystic/' + taskId, key);
+      const r = await fetch(ep.url, { headers: ep.headers });
+      const d = await r.json();
+      if (!d.data) throw new Error(JSON.stringify(d));
+      const st = d.data.status;
+      if (st === 'DONE' || st === 'COMPLETED') {
+        const imgs = d.data.generated || [];
+        return imgs.length ? { ok: true, url: imgs[0] } : { ok: false, error: 'No image returned' };
+      }
+      if (st === 'FAILED' || st === 'ERROR') return { ok: false, error: d.data.error_message || 'Task failed' };
+    } catch (e) {
+      if (i === 59) return { ok: false, error: e.message };
+    }
+  }
+  return { ok: false, error: 'Timeout sau 60 lần poll' };
+}
+
+async function processOne(prompt, idx, key, params, pollInterval) {
+  queueState[idx].state = 'running'; renderQueue();
+  try {
+    const ep = getEndpoint('/v1/ai/mystic', key);
+    const r = await fetch(ep.url, {
+      method: 'POST',
+      headers: ep.headers,
+      body: JSON.stringify({
+        prompt,
+        model: params.model,
+        resolution: params.resolution,
+        aspect_ratio: params.aspect,
+        engine: params.engine,
+        creative_detailing: params.creative,
+        fixed_generation: false,
+        filter_nsfw: true
+      })
+    });
+    const d = await r.json();
+    if (!d.data || !d.data.task_id) throw new Error(d.message || d.error || JSON.stringify(d));
+    const poll = await pollTask(d.data.task_id, key, pollInterval);
+    if (poll.ok) {
+      fillCard(idx, poll.url, prompt);
+      results.push({ url: poll.url, prompt, idx });
+      queueState[idx].state = 'done';
+    } else {
+      failCard(idx, poll.error);
+      queueState[idx].state = 'error';
+    }
+  } catch (e) {
+    failCard(idx, e.message || 'Lỗi không xác định');
+    queueState[idx].state = 'error';
+  }
+  renderQueue();
+}
+
+async function runAll() {
+  if (running) return;
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { setStatus('Nhập Magnific API key trước!', 'err'); return; }
+
+  const textareas = document.querySelectorAll('#promptList textarea');
+  const prompts = Array.from(textareas).map(t => t.value.trim()).filter(Boolean);
+  if (!prompts.length) { setStatus('Chưa có prompt nào!', 'err'); return; }
+
+  const params = {
+    model: selectedModel,
+    resolution: document.getElementById('resolution').value,
+    aspect: document.getElementById('aspect').value,
+    engine: document.getElementById('engine').value,
+    creative: parseInt(document.getElementById('creative').value)
+  };
+  const pollInterval = parseInt(document.getElementById('pollInterval').value) || 4000;
+  const concurrency = parseInt(document.getElementById('concurrency').value) || 2;
+
+  running = true; results = [];
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('resultGrid').innerHTML = '';
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsPanel').style.display = 'block';
+  document.getElementById('resultsMeta').textContent = '';
+  document.getElementById('queueSection').className = 'queue-section show';
+
+  queueState = prompts.map((p, i) => ({ label: p.slice(0, 40) + (p.length > 40 ? '…' : ''), state: 'pending', idx: i }));
+  renderQueue();
+  prompts.forEach((_, i) => addSkelCard(i, params.aspect));
+
+  setStatus(`Đang gửi ${prompts.length} prompt lên Magnific...`, 'info');
+  setProgress(0, prompts.length);
+
+  let done = 0, cursor = 0;
+  async function worker() {
+    while (cursor < prompts.length) {
+      const idx = cursor++;
+      await processOne(prompts[idx], idx, key, params, pollInterval);
+      done++;
+      setProgress(done, prompts.length);
+      setStatus(`Hoàn thành ${done}/${prompts.length}...`, 'info');
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, prompts.length) }, () => worker()));
+
+  running = false;
+  document.getElementById('runBtn').disabled = false;
+  const ok = results.length;
+  setStatus(`Xong! ${ok}/${prompts.length} ảnh thành công.`, ok === prompts.length ? 'ok' : 'info');
+  document.getElementById('resultsMeta').textContent = `${ok} ảnh thành công`;
+  document.getElementById('statusChip').textContent = `${ok}/${prompts.length} thành công`;
+}
+
+function dlOne(url, name) {
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.target = '_blank'; a.click();
+}
+
+async function dlAll() {
+  for (let i = 0; i < results.length; i++) {
+    dlOne(results[i].url, `magnific_${i + 1}.jpg`);
+    await sleep(350);
+  }
+}
+
+loadSample();
+</script>
+</body>
+</html>
